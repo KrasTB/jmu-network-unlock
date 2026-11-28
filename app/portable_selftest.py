@@ -58,7 +58,7 @@ def run(report):
             testdir = Path(directory)
             office_ip_policy.data_dir = lambda: testdir
             launcher.CFG = testdir / 'config.txt'
-            assert launcher.read_fields()[2] == '172.20.1.10'
+            assert launcher.read_fields()[2] in office_ip_policy._RANDOM_OFFICE_POOL
             root = tk.Tk()
             root.withdraw()
             observations = []
@@ -67,10 +67,18 @@ def run(report):
                 window = next(w for w in root.winfo_children() if isinstance(w, tk.Toplevel))
                 observations.append(bool(window.winfo_viewable()))
                 entries = [w for w in window.winfo_children() if type(w) is ttk.Entry]
+                first_address = entries[2].get()
+                assert first_address in office_ip_policy._RANDOM_OFFICE_POOL
+                next(w for w in window.winfo_children()
+                     if type(w) is ttk.Button and w.cget('text') == '随机 IP').invoke()
+                assert entries[2].get() in office_ip_policy._RANDOM_OFFICE_POOL
+                assert entries[2].get() != first_address
+                assert not launcher.CFG.exists(), 'Random button must not save configuration'
                 for entry, value in zip(entries, ['test-account', 'test-password', '172.20.1.10', '255.255.0.0']):
                     entry.delete(0, 'end')
                     entry.insert(0, value)
-                next(w for w in window.winfo_children() if type(w) is ttk.Button).invoke()
+                next(w for w in window.winfo_children()
+                     if type(w) is ttk.Button and w.cget('text') == '保存').invoke()
 
             # Exercise an already-due callback: the dialog must be visible before
             # interaction, even when widget/font initialization was slow.
@@ -80,6 +88,7 @@ def run(report):
             fields = launcher.CFG.read_text(encoding='utf-8').split()
             assert fields[0] == 'test-account' and fields[2] == '172.20.1.10'
             results.append('first_run_dialog_visible_and_config_saved')
+            results.append('first_run_random_ip_and_real_random_button_without_saving')
 
             previous = launcher.CFG.read_bytes()
             errors = []
@@ -91,7 +100,8 @@ def run(report):
                 entries = [w for w in window.winfo_children() if type(w) is ttk.Entry]
                 entries[2].delete(0, 'end')
                 entries[2].insert(0, '172.20.1.11')
-                next(w for w in window.winfo_children() if type(w) is ttk.Button).invoke()
+                next(w for w in window.winfo_children()
+                     if type(w) is ttk.Button and w.cget('text') == '保存').invoke()
                 window.destroy()
 
             root.after(150, blocked_form)

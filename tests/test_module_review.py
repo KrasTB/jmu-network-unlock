@@ -63,7 +63,8 @@ class ModuleReviewTests(unittest.TestCase):
             def interact():
                 window = next(w for w in root.winfo_children() if isinstance(w, tk.Toplevel))
                 visible.append(bool(window.winfo_viewable()))
-                next(w for w in window.winfo_children() if type(w) is ttk.Button).invoke()
+                next(w for w in window.winfo_children()
+                     if type(w) is ttk.Button and w.cget('text') == '保存').invoke()
             root.after(0, interact)
             with patch.object(launcher, 'CFG', config):
                 self.assertTrue(launcher.configure(root))

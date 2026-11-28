@@ -34,7 +34,7 @@
 
 时间规则：周一至周四 23:00、周五至周日 24:00 起进入夜间时段，06:00 恢复；提前 8 分钟准备。06:00 后每半小时，若仍在使用夜间方案，会静默访问 `10.8.2.2` 并尝试恢复运营商；每天最多 4 次，认证及有线联网验证成功后即停止，失败则尝试回退夜间连接。已是运营商时保持原连接，其余正常时段不自动检测或重认证。关闭主窗口后仍由计划任务检查；到限制时段仍未确认夜间认证成功时，仅请求 Windows 右下角通知，同一次持续故障不重复提醒。系统通知设置可能隐藏提示。节假日文件需按学校通知维护，当前附表仅含 2026 年。
 
-办公区认证 IP 默认 `172.20.1.10`，不同账号、端口及学校是否适用需实测，不保证完全绕过限制或无感切换。
+针对间歇断网，新增随机认证 IP 功能，方便尝试更换地址，减少多人集中使用同一地址的情况。首次配置会从 `172.20.1.*、172.20.2.*、172.20.3.*、172.20.4.*、172.20.8.*` 随机填入一个候选认证 IP。设置中的“随机 IP”按钮可换一个候选地址；保存后点击“重新认证”生效，已有配置不会自动改变。每段选取末位 1–254，并遵循已有地址排除规则。抽样认证记录见 [v0.1.3 更新说明](RELEASE_NOTES.md)，随机选取不等于已验证可用。
 
 密码保存在本机 `程序/config.txt`。运行日志为 `程序/runtime.log`，默认只记录关键事件和状态变化；当前文件与一份备份各限 512 KiB，合计约 1 MiB。排障时可在设置中开启“详细日志”，同样遵守容量上限。日志隐藏账号密码；反馈问题前仍请检查日志是否含不想公开的网络信息。
 
@@ -55,7 +55,7 @@ GUI 构建需要 Windows x64、Python 3.12（含 tkinter）：
 py -3.12 -m venv .venv
 .venv\Scripts\python -m pip install -r requirements-build.txt
 # 从同版本发行包提取已验证的核心和 DLL；也可自行编译 core/。
-.venv\Scripts\python tools\prepare_runtime.py --archive 路径\JMU-night-network-windows-x64-v0.1.2.zip
+.venv\Scripts\python tools\prepare_runtime.py --archive 路径\JMU-night-network-windows-x64-v0.1.3.zip
 .venv\Scripts\python -m unittest discover -s tests -v
 .venv\Scripts\python tools\build.py
 ```
@@ -83,3 +83,4 @@ py -3.12 -m venv .venv
 | <img src="docs/assets/alipay.png" alt="支付宝收款码" width="240"> | <img src="docs/assets/wechat.png" alt="微信收款码" width="240"> |
 
 赞助完全自愿，感谢每一份支持！
+

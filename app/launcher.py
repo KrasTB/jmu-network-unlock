@@ -7,7 +7,7 @@ import subprocess
 import sys
 import tkinter as tk
 from tkinter import messagebox, ttk
-from office_ip_policy import check_office_ip, DEFAULT_OFFICE_IP
+from office_ip_policy import check_office_ip, random_office_ip
 from package_runtime import data_dir, app_command, instance_lock, ensure_npcap, command_matches
 from nic_manager import resolve_nic, NicError, choose_dialog
 from runtime_log import event
@@ -39,7 +39,7 @@ def read_fields():
     try:
         return validate_fields(CFG.read_text(encoding='utf-8-sig').split())
     except (OSError, ValueError):
-        return ['', '', DEFAULT_OFFICE_IP, '255.255.0.0', '3']
+        return ['', '', random_office_ip(), '255.255.0.0', '3']
 
 
 def configure(parent):
@@ -60,8 +60,16 @@ def configure(parent):
         else:
             ttk.Entry(dialog, textvariable=variables[row], show='*' if row == 1 else '', width=30).grid(
                 row=row, column=1, padx=14, pady=7)
-    ttk.Label(dialog, text='认证 IP 不等于 Windows 网卡 IP，请勿照搬到网卡设置。').grid(
-        row=5, column=0, columnspan=2, padx=14, pady=8)
+    hint = tk.StringVar(value='认证 IP 不等于 Windows 网卡 IP，请勿照搬到网卡设置。')
+
+    def randomize_address():
+        variables[2].set(random_office_ip(variables[2].get().strip()))
+        hint.set('已随机选择候选 IP，保存后点击“重新认证”生效。')
+
+    ttk.Button(dialog, text='随机 IP', command=randomize_address).grid(
+        row=2, column=2, padx=(0, 14), pady=7)
+    ttk.Label(dialog, textvariable=hint).grid(
+        row=5, column=0, columnspan=3, padx=14, pady=8)
     saved = [False]
 
     def save():
@@ -78,7 +86,7 @@ def configure(parent):
         event('settings', '认证设置已保存', office_ip=fields[2], service=fields[4], reconnect_required=True)
         dialog.destroy()
 
-    ttk.Button(dialog, text='保存', command=save).grid(row=6, column=0, columnspan=2, pady=12)
+    ttk.Button(dialog, text='保存', command=save).grid(row=6, column=0, columnspan=3, pady=12)
     # Map the dialog before entering the modal loop. Slow Windows font/widget
     # initialization can otherwise let an earlier callback run before the show timer.
     dialog.deiconify()
