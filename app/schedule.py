@@ -36,8 +36,9 @@ def cutoff(day):
     holidays = load_holidays()
     if day in holidays or day + datetime.timedelta(days=1) in holidays:
         return None
-    # Monday-Thursday 23:00; Friday-Sunday 24:00.
-    hour = 23 if day.weekday() <= 3 else 24
+    # Monday-Thursday and Sunday 23:00; Friday-Saturday 24:00.
+    week = day.weekday()
+    hour = 23 if week <= 3 or week == 6 else 24
     return datetime.datetime.combine(day, datetime.time(0)) + datetime.timedelta(hours=hour)
 
 
