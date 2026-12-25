@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.jmu.networkunlock.autoswitch</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>__PYTHON_BIN__</string>
+    <string>__APP_DIR__/launcher.py</string>
+    <string>--auto-switch</string>
+  </array>
+  <key>RunAtLoad</key><false/>
+  <key>KeepAlive</key><false/>
+  <key>StartInterval</key><integer>120</integer>
+  <key>StandardOutPath</key><string>__APP_DIR__/auto-switch.log</string>
+  <key>StandardErrorPath</key><string>__APP_DIR__/auto-switch.log</string>
+</dict>
+</plist>

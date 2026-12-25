@@ -39,6 +39,10 @@
 密码保存在本机 `程序/config.txt`。运行日志为 `程序/runtime.log`，默认只记录关键事件和状态变化；当前文件与一份备份各限 512 KiB，合计约 1 MiB。排障时可在设置中开启“详细日志”，同样遵守容量上限。日志隐藏账号密码；反馈问题前仍请检查日志是否含不想公开的网络信息。
 
 
+## macOS 版（实验性，社区补充）
+
+Mac 用户见 [`macos/`](macos/README.md)：同一套认证原理的 macOS 移植，用系统自带 libpcap（BPF）替代 Npcap，USB-C 转网口 + 网线使用，`bash macos/install.sh` 一键编译安装（需 Xcode Command Line Tools 与带 tkinter 的 Python 3.12）。已在 Apple Silicon MacBook Pro（macOS 27.3）上完成编译与安装实测；普通/夜间真实握手与代理软件共存仍在验证中，细节与风险提示见 `macos/README.md`。
+
 ## 最简模式
 
 在 **设置 → 最简模式（下次打开直接认证）** 中启用，窗口随即关闭。此后双击程序只做一次联网验证：已联网就退出，断网则按时段认证一次，用 Windows 右下角通知结果后退出。没有主窗口、测速、后台轮询或自动切换；缺少账号、驱动或网卡配置时才显示必要设置。
@@ -47,7 +51,7 @@
 
 ## 源码与构建
 
-目录：`app/` 为界面和调度代码；`core/` 为认证核心的 Windows 移植源码；`tools/` 为构建工具；`tests/` 为离线测试。
+目录：`app/` 为界面和调度代码；`core/` 为认证核心的 Windows 移植源码；`macos/` 为 macOS 移植（界面、脚本与核心补丁，构建时取根目录 `core/src`）；`tools/` 为构建工具；`tests/` 为离线测试。
 
 GUI 构建需要 Windows x64、Python 3.12（含 tkinter）：
 
